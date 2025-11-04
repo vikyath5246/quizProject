@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./quizapp
+      dockerfile: Dockerfile
+    container_name: quiz-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=default
+    networks:
+      - quiz-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./quizfrontend
+      dockerfile: Dockerfile
+    container_name: quiz-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - quiz-network
+    environment:
+      - REACT_APP_API_URL=http://localhost:8080/api
+
+networks:
+  quiz-network:
+    driver: bridge
+
